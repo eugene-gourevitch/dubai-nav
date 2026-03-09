@@ -7,8 +7,14 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Dubai Nav</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon.svg">
+<link rel="preconnect" href="https://maps.googleapis.com">
+<link rel="preconnect" href="https://maps.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Syne:wght@700&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #0f172a;
@@ -24,10 +30,30 @@
     --red: #ef4444;
     --radius: 14px;
     --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --font-ui: 'Outfit', -apple-system, sans-serif;
+    --font-brand: 'Syne', 'Outfit', sans-serif;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface2: #f1f5f9;
+      --accent-glow: rgba(249,115,22,0.12);
+      --text: #0f172a;
+      --text2: #475569;
+      --text3: #64748b;
+      --border: #e2e8f0;
+    }
+    .panel { box-shadow: 0 8px 32px rgba(0,0,0,0.08); }
+    .ac-dropdown { box-shadow: 0 12px 32px rgba(0,0,0,0.12); }
+    .dir-step { border-bottom-color: rgba(0,0,0,0.06); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   }
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
-    font-family: 'Inter', -apple-system, sans-serif;
+    font-family: var(--font-ui);
     background: var(--bg); color: var(--text);
     overscroll-behavior: none; -webkit-font-smoothing: antialiased;
   }
@@ -50,7 +76,7 @@
     background: linear-gradient(135deg, var(--accent), #ea580c);
     display: flex; align-items: center; justify-content: center; font-size: 18px;
   }
-  .brand h1 { font-size: 16px; font-weight: 700; letter-spacing: -0.3px; }
+  .brand h1 { font-family: var(--font-brand); font-size: 16px; font-weight: 700; letter-spacing: -0.3px; }
   .brand h1 span { color: var(--accent); }
   .brand-collapse {
     margin-left: auto; background: var(--surface2); border: none; color: var(--text2);
@@ -63,9 +89,9 @@
   .chip {
     padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 500;
     background: var(--surface2); color: var(--text2); border: 1px solid var(--border);
-    cursor: pointer; white-space: nowrap; transition: all 0.15s; flex-shrink: 0;
+    cursor: pointer; white-space: nowrap; transition: transform 0.15s, background 0.15s, color 0.15s, border-color 0.15s; flex-shrink: 0;
   }
-  .chip:hover, .chip:active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .chip:hover, .chip:active { background: var(--accent); color: #fff; border-color: var(--accent); transform: scale(1.03); }
 
   .search-box { background: var(--bg); border-radius: var(--radius); padding: 4px; margin-bottom: 10px; }
   .field { display: flex; align-items: center; gap: 10px; padding: 10px 12px; position: relative; }
@@ -117,6 +143,20 @@
   }
   .btn-icon:hover { border-color: var(--accent); color: var(--accent); }
 
+  .travel-mode {
+    display: flex; gap: 4px; margin-bottom: 10px;
+    background: var(--bg); border-radius: var(--radius); padding: 4px;
+  }
+  .travel-mode [role="tab"] {
+    flex: 1; padding: 8px 12px; border: none; border-radius: 8px;
+    background: transparent; color: var(--text3); font-size: 13px; font-weight: 500;
+    font-family: inherit; cursor: pointer; transition: all 0.15s;
+  }
+  .travel-mode [role="tab"]:hover { color: var(--text2); }
+  .travel-mode [role="tab"][aria-selected="true"] {
+    background: var(--surface2); color: var(--accent);
+  }
+
   .status-bar {
     padding: 6px 16px; text-align: center; font-size: 12px; font-weight: 500;
     color: var(--text3); background: var(--bg);
@@ -125,6 +165,28 @@
   .status-bar.loading { color: var(--accent); }
 
   #map { flex: 1; min-height: 200px; }
+  .map-placeholder {
+    position: absolute; left: 0; right: 0; top: 0; bottom: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--surface); color: var(--text3); font-size: 14px; font-weight: 500;
+  }
+  .map-placeholder.hidden { display: none; }
+  .map-wrap { position: relative; flex: 1; min-height: 200px; }
+
+  .status-actions { display: none; gap: 8px; justify-content: center; padding: 8px 16px; background: var(--bg); }
+  .status-actions.show { display: flex; flex-wrap: wrap; }
+  .status-actions .btn-link {
+    background: var(--surface2); border: 1px solid var(--border); color: var(--text);
+    padding: 6px 12px; border-radius: 8px; font-size: 12px; font-family: inherit;
+    cursor: pointer; text-decoration: none; font-weight: 500;
+  }
+  .status-actions .btn-link:hover { border-color: var(--accent); color: var(--accent); }
+
+  .offline-banner {
+    display: none; padding: 8px 16px; text-align: center; font-size: 12px;
+    background: var(--red); color: #fff; font-weight: 500;
+  }
+  .offline-banner.show { display: block; }
 
   .route-options {
     display: none; background: var(--surface); overflow-x: auto;
@@ -135,9 +197,10 @@
   .route-card {
     flex-shrink: 0; padding: 10px 14px; border-radius: 12px; cursor: pointer;
     background: var(--surface2); border: 2px solid transparent; min-width: 140px;
-    transition: all 0.15s;
+    transition: transform 0.15s, border-color 0.15s, background 0.15s;
   }
-  .route-card.active { border-color: var(--accent); background: var(--accent-glow); }
+  .route-card:hover { transform: scale(1.02); }
+  .route-card.active { border-color: var(--accent); background: var(--accent-glow); transform: scale(1.02); }
   .route-card .rc-time { font-size: 18px; font-weight: 700; color: var(--accent); }
   .route-card .rc-via { font-size: 11px; color: var(--text2); margin-top: 2px; }
   .route-card .rc-dist { font-size: 11px; color: var(--text3); }
@@ -156,17 +219,43 @@
   .dir-dist { font-size: 24px; font-weight: 700; color: var(--accent); }
   .dir-time { font-size: 15px; color: var(--text); margin-left: 8px; font-weight: 500; }
   .dir-traffic { font-size: 11px; color: var(--text3); margin-top: 2px; }
-  .dir-toggle-btn {
+  .dir-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .dir-toggle-btn, .dir-open-btn {
     background: var(--surface2); border: 1px solid var(--border); color: var(--text2);
     padding: 6px 12px; border-radius: 8px; font-size: 12px; font-family: inherit;
     cursor: pointer; font-weight: 500;
   }
+  .dir-open-btn:hover, .dir-toggle-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .dir-open-menu { position: relative; }
+  .dir-open-menu .menu-drop { display: none; position: absolute; right: 0; top: 100%; margin-top: 4px;
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 8px;
+    min-width: 160px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); z-index: 10; overflow: hidden;
+  }
+  .dir-open-menu.open .menu-drop { display: block; }
+  .dir-open-menu .menu-drop button, .dir-open-menu .menu-drop a {
+    display: block; width: 100%; padding: 10px 12px; border: none; background: none;
+    color: var(--text); font-size: 13px; font-family: inherit; text-align: left;
+    cursor: pointer; text-decoration: none;
+  }
+  .dir-open-menu .menu-drop button:hover, .dir-open-menu .menu-drop a:hover { background: var(--accent-glow); }
   .dir-steps { padding: 0 0 var(--safe-bottom); }
   .dir-step {
     display: flex; gap: 14px; padding: 14px 16px;
     border-bottom: 1px solid rgba(255,255,255,0.04);
     cursor: pointer; transition: background 0.15s; align-items: flex-start;
+    animation: dirStepIn 0.25s ease backwards;
   }
+  .dir-step:nth-child(1) { animation-delay: 0.02s; }
+  .dir-step:nth-child(2) { animation-delay: 0.04s; }
+  .dir-step:nth-child(3) { animation-delay: 0.06s; }
+  .dir-step:nth-child(4) { animation-delay: 0.08s; }
+  .dir-step:nth-child(5) { animation-delay: 0.1s; }
+  .dir-step:nth-child(6) { animation-delay: 0.12s; }
+  .dir-step:nth-child(7) { animation-delay: 0.14s; }
+  .dir-step:nth-child(8) { animation-delay: 0.16s; }
+  .dir-step:nth-child(9) { animation-delay: 0.18s; }
+  .dir-step:nth-child(n+10) { animation-delay: 0.2s; }
+  @keyframes dirStepIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
   .dir-step:active { background: var(--accent-glow); }
   .dir-step .s-icon {
     width: 36px; height: 36px; border-radius: 10px; background: var(--surface2);
@@ -179,25 +268,41 @@
 
   @media (max-width: 480px) {
     .brand h1 { font-size: 14px; }
-    .field input { font-size: 14px; }
-    .btn-go { padding: 12px; font-size: 14px; }
+    .field input { font-size: 16px; }
+    .btn-go { padding: 12px; font-size: 14px; min-height: 48px; }
     .dir-dist { font-size: 20px; }
+    .btn-icon { min-width: 48px; min-height: 48px; }
+    .chip { min-height: 44px; padding: 10px 14px; align-items: center; display: inline-flex; }
+    .travel-mode [role="tab"] { min-height: 44px; padding: 10px 12px; }
+    .dir-toggle-btn, .dir-open-btn { min-height: 44px; padding: 10px 14px; }
+    .dir-header .dir-actions { gap: 6px; }
+    .status-actions .btn-link { min-height: 44px; padding: 10px 14px; display: inline-flex; align-items: center; }
+  }
+  @media (max-width: 380px) {
+    .dir-actions { flex-direction: column; align-items: stretch; }
+    .dir-open-menu .menu-drop { left: 0; right: auto; min-width: 100%; }
   }
   @media (min-width: 768px) {
     .panel { max-width: 420px; margin: 0 auto; border-radius: 0 0 20px 20px; }
   }
+  #map { touch-action: pan-x pan-y; }
+  .dir-panel { -webkit-overflow-scrolling: touch; }
+  .route-options { -webkit-overflow-scrolling: touch; }
+  .chips { -webkit-overflow-scrolling: touch; }
 </style>
 </head>
 <body>
+<div id="offlineBanner" class="offline-banner" role="status" aria-live="polite">You're offline — last route may be unavailable</div>
 <div id="app">
   <div class="panel" id="panel">
     <div class="brand">
       <div class="brand-icon">&#x1F697;</div>
       <h1>Dubai <span>Nav</span></h1>
-      <button class="brand-collapse" id="collapseBtn" onclick="togglePanel()" title="Collapse">&#x25B2;</button>
+      <button type="button" class="brand-collapse" id="collapseBtn" onclick="togglePanel()" title="Collapse panel" aria-label="Collapse panel">&#x25B2;</button>
     </div>
     <div class="panel-body">
-      <div class="chips">
+      <div class="chips" id="chipsRow">
+        <span class="chip chip-last" id="lastRouteChip" style="display:none;" aria-label="Restore last route">Last route</span>
         <span class="chip" data-place="Dubai Mall">Dubai Mall</span>
         <span class="chip" data-place="Burj Khalifa">Burj Khalifa</span>
         <span class="chip" data-place="Dubai Marina">Marina</span>
@@ -210,12 +315,20 @@
         <span class="chip" data-place="Dubai Creek Harbour">Creek</span>
         <span class="chip" data-place="Deira City Centre">Deira</span>
         <span class="chip" data-place="Al Barsha">Al Barsha</span>
+        <span class="chip" data-place="Expo City Dubai">Expo City</span>
+        <span class="chip" data-place="Kite Beach Dubai">Kite Beach</span>
+        <span class="chip" data-place="Bluewaters Island Dubai">Bluewaters</span>
+      </div>
+      <div class="travel-mode" role="tablist" aria-label="Travel mode">
+        <button type="button" role="tab" aria-selected="true" data-mode="DRIVING">Driving</button>
+        <button type="button" role="tab" aria-selected="false" data-mode="TRANSIT">Transit</button>
+        <button type="button" role="tab" aria-selected="false" data-mode="WALKING">Walking</button>
       </div>
       <div class="search-box">
         <div class="field" style="position:relative;">
           <div class="field-dot"></div>
           <input id="fromInput" type="text" placeholder="Where from?" autocomplete="off"/>
-          <button class="field-clear" onclick="clearField('from')">&times;</button>
+          <button type="button" class="field-clear" onclick="clearField('from')" aria-label="Clear from">&times;</button>
           <div id="fromDropdown" class="ac-dropdown"></div>
         </div>
         <div class="field-divider"></div>
@@ -223,30 +336,46 @@
           <div class="field-connector"></div>
           <div class="field-dot dest"></div>
           <input id="toInput" type="text" placeholder="Where to?" autocomplete="off"/>
-          <button class="field-clear" onclick="clearField('to')">&times;</button>
+          <button type="button" class="field-clear" onclick="clearField('to')" aria-label="Clear to">&times;</button>
           <div id="toDropdown" class="ac-dropdown"></div>
         </div>
       </div>
       <div class="actions">
-        <button class="btn-icon" onclick="swapAddresses()" title="Swap">&#x21C5;</button>
-        <button class="btn-go" id="goBtn" onclick="getDirections()">Get Directions</button>
-        <button class="btn-icon" onclick="clearAll()" title="Clear">&#x2715;</button>
+        <button type="button" class="btn-icon" onclick="setMyLocation()" title="My location" aria-label="Use my current location">&#x1F4CD;</button>
+        <button type="button" class="btn-icon" onclick="swapAddresses()" title="Swap" aria-label="Swap from and to">&#x21C5;</button>
+        <button type="button" class="btn-go" id="goBtn" onclick="getDirections()">Get Directions</button>
+        <button type="button" class="btn-icon" onclick="clearAll()" title="Clear" aria-label="Clear all">&#x2715;</button>
       </div>
     </div>
   </div>
 
-  <div id="status" class="status-bar">Type an address or tap a place to start</div>
+  <div id="status" class="status-bar" role="status" aria-live="polite">Type an address or tap a place to start</div>
+  <div id="statusActions" class="status-actions" aria-hidden="true"></div>
   <div id="routeOptions" class="route-options"></div>
-  <div id="map"></div>
+  <div class="map-wrap">
+    <div id="mapPlaceholder" class="map-placeholder">Loading map…</div>
+    <div id="map"></div>
+  </div>
 
-  <div id="dirPanel" class="dir-panel">
+  <div id="dirPanel" class="dir-panel" tabindex="-1">
     <div class="dir-header">
       <div>
         <span class="dir-dist" id="totalDist"></span>
         <span class="dir-time" id="totalTime"></span>
         <div class="dir-traffic" id="trafficInfo"></div>
       </div>
-      <button class="dir-toggle-btn" onclick="toggleSteps()">Hide</button>
+      <div class="dir-actions">
+        <button type="button" class="dir-toggle-btn" id="toggleStepsBtn" onclick="toggleSteps()" aria-label="Hide turn-by-turn steps">Hide</button>
+        <button type="button" class="dir-open-btn" id="shareBtn" onclick="shareRoute()" aria-label="Share route">Share</button>
+        <div class="dir-open-menu" id="openInMenu">
+          <button type="button" class="dir-open-btn" aria-haspopup="true" aria-expanded="false" aria-label="Open in maps app" id="openInBtn">Open in &#9662;</button>
+          <div class="menu-drop" role="menu">
+            <a href="#" role="menuitem" id="openInGoogle" target="_blank" rel="noopener">Google Maps</a>
+            <a href="#" role="menuitem" id="openInApple" target="_blank" rel="noopener">Apple Maps</a>
+            <a href="#" role="menuitem" id="openInWaze" target="_blank" rel="noopener">Waze</a>
+          </div>
+        </div>
+      </div>
     </div>
     <div class="dir-steps" id="dirSteps"></div>
   </div>
@@ -256,19 +385,41 @@
 // API key loaded from /api/config endpoint (Vercel env var) or fallback
 let API_KEY = '';
 const DUBAI = { lat: 25.2048, lng: 55.2708 };
+const MAP_STYLES = [
+  { elementType: 'geometry', stylers: [{ color: '#0f172a' }] },
+  { elementType: 'labels.text.stroke', stylers: [{ color: '#0f172a' }] },
+  { elementType: 'labels.text.fill', stylers: [{ color: '#64748b' }] },
+  { featureType: 'road', elementType: 'geometry', stylers: [{ color: '#1e293b' }] },
+  { featureType: 'road', elementType: 'labels.text.fill', stylers: [{ color: '#94a3b8' }] },
+  { featureType: 'road.highway', elementType: 'geometry', stylers: [{ color: '#273548' }] },
+  { featureType: 'road.highway', elementType: 'geometry.stroke', stylers: [{ color: '#334155' }] },
+  { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#0c1929' }] },
+  { featureType: 'poi', elementType: 'labels.text.fill', stylers: [{ color: '#475569' }] },
+  { featureType: 'poi.park', elementType: 'geometry', stylers: [{ color: '#132a1e' }] },
+  { featureType: 'transit', elementType: 'geometry', stylers: [{ color: '#1a2332' }] },
+];
 
 let map, dirService, dirRenderer;
 let fromPlace = null, toPlace = null;
 let fromAC = null, toAC = null;
 let lastFocus = 'from';
+let travelMode = 'DRIVING';
 
 // ---- BOOTSTRAP ----
+const SETUP_MSG = 'Map unavailable. Add GOOGLE_MAPS_KEY in Vercel Environment Variables. See README for setup.';
+
 async function boot() {
   try {
     const r = await fetch('/api/config');
-    if (r.ok) { const d = await r.json(); API_KEY = d.key; }
-  } catch(e) {}
-  if (!API_KEY) API_KEY = 'AIzaSyDx85DZSUWlAaJnYEY_W9fIhIbqYJQ0wSw';
+    if (r.ok) { const d = await r.json(); API_KEY = (d.key || '').trim(); }
+  } catch (e) {}
+  if (!API_KEY) {
+    const statusEl = document.getElementById('status');
+    statusEl.textContent = SETUP_MSG;
+    statusEl.className = 'status-bar error';
+    statusEl.setAttribute('role', 'alert');
+    return Promise.reject(new Error(SETUP_MSG));
+  }
 
   return new Promise((resolve, reject) => {
     const s = document.createElement('script');
@@ -281,27 +432,28 @@ async function boot() {
 }
 
 boot().then(() => initMap()).catch(e => {
-  document.getElementById('status').textContent = 'Maps error: ' + e.message;
-  document.getElementById('status').className = 'status-bar error';
+  const statusEl = document.getElementById('status');
+  if (statusEl.textContent !== SETUP_MSG) {
+    statusEl.textContent = 'Maps error: ' + (e && e.message ? e.message : 'Failed to load');
+    statusEl.className = 'status-bar error';
+  }
 });
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+}
+window.addEventListener('online', () => document.getElementById('offlineBanner')?.classList.remove('show'));
+window.addEventListener('offline', () => document.getElementById('offlineBanner')?.classList.add('show'));
+if (!navigator.onLine) document.getElementById('offlineBanner')?.classList.add('show');
 
 // ---- INIT ----
 function initMap() {
+  const placeholder = document.getElementById('mapPlaceholder');
+  if (placeholder) placeholder.classList.add('hidden');
+
   map = new google.maps.Map(document.getElementById('map'), {
     center: DUBAI, zoom: 12,
-    styles: [
-      { elementType: 'geometry', stylers: [{ color: '#0f172a' }] },
-      { elementType: 'labels.text.stroke', stylers: [{ color: '#0f172a' }] },
-      { elementType: 'labels.text.fill', stylers: [{ color: '#64748b' }] },
-      { featureType: 'road', elementType: 'geometry', stylers: [{ color: '#1e293b' }] },
-      { featureType: 'road', elementType: 'labels.text.fill', stylers: [{ color: '#94a3b8' }] },
-      { featureType: 'road.highway', elementType: 'geometry', stylers: [{ color: '#273548' }] },
-      { featureType: 'road.highway', elementType: 'geometry.stroke', stylers: [{ color: '#334155' }] },
-      { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#0c1929' }] },
-      { featureType: 'poi', elementType: 'labels.text.fill', stylers: [{ color: '#475569' }] },
-      { featureType: 'poi.park', elementType: 'geometry', stylers: [{ color: '#132a1e' }] },
-      { featureType: 'transit', elementType: 'geometry', stylers: [{ color: '#1a2332' }] },
-    ],
+    styles: MAP_STYLES,
     disableDefaultUI: true,
     zoomControl: true,
     fullscreenControl: false,
@@ -346,7 +498,190 @@ function initMap() {
   fromInput.addEventListener('focus', () => { lastFocus = 'from'; });
   toInput.addEventListener('focus', () => { lastFocus = 'to'; });
 
+  fromInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (document.getElementById('toInput').value.trim()) getDirections();
+      else document.getElementById('toInput').focus();
+    } else if (e.key === 'Escape') { e.preventDefault(); clearAll(); }
+  });
+  toInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); getDirections(); }
+    else if (e.key === 'Escape') { e.preventDefault(); clearAll(); }
+  });
+
   wireChips();
+  wireLastRouteChip();
+  wireTravelMode();
+  wireOpenInMenu();
+  applyUrlParams();
+}
+
+const LAST_ROUTE_KEY = 'dubaiNavLastRoute';
+
+function saveLastRoute() {
+  const f = document.getElementById('fromInput').value.trim();
+  const t = document.getElementById('toInput').value.trim();
+  if (f && t) try { localStorage.setItem(LAST_ROUTE_KEY, JSON.stringify({ from: f, to: t })); } catch (e) {}
+}
+
+function restoreLastRoute() {
+  try {
+    const raw = localStorage.getItem(LAST_ROUTE_KEY);
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    if (data && data.from && data.to) {
+      document.getElementById('fromInput').value = data.from;
+      document.getElementById('toInput').value = data.to;
+      const chip = document.getElementById('lastRouteChip');
+      if (chip) chip.style.display = '';
+    }
+  } catch (e) {}
+}
+
+function wireLastRouteChip() {
+  const chip = document.getElementById('lastRouteChip');
+  if (!chip) return;
+  const runLastRoute = async () => {
+    try {
+      const raw = localStorage.getItem(LAST_ROUTE_KEY);
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      if (!data.from || !data.to) return;
+      document.getElementById('fromInput').value = data.from;
+      document.getElementById('toInput').value = data.to;
+      fromPlace = await geocodeAddr(data.from);
+      toPlace = await geocodeAddr(data.to);
+      if (fromPlace) document.getElementById('fromInput').value = fromPlace.name;
+      if (toPlace) document.getElementById('toInput').value = toPlace.name;
+      if (fromPlace && toPlace) getDirections();
+    } catch (e) {}
+  };
+  chip.addEventListener('click', runLastRoute);
+  chip.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); runLastRoute(); } });
+  restoreLastRoute();
+}
+
+function wireTravelMode() {
+  document.querySelectorAll('.travel-mode [role="tab"]').forEach(tab => {
+    const selectTab = () => {
+      travelMode = tab.dataset.mode;
+      document.querySelectorAll('.travel-mode [role="tab"]').forEach(t => t.setAttribute('aria-selected', t === tab ? 'true' : 'false'));
+      if (fromPlace && toPlace) getDirections();
+    };
+    tab.addEventListener('click', selectTab);
+    tab.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectTab(); } });
+  });
+}
+
+function wireOpenInMenu() {
+  const btn = document.getElementById('openInBtn');
+  const menu = document.getElementById('openInMenu');
+  if (!btn || !menu) return;
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const open = menu.classList.toggle('open');
+    btn.setAttribute('aria-expanded', open);
+    if (open) setOpenInLinks();
+  });
+  document.addEventListener('click', () => { menu.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); });
+}
+
+function setOpenInLinks() {
+  const origin = fromPlace && fromPlace.formatted_address ? encodeURIComponent(fromPlace.formatted_address) : encodeURIComponent(document.getElementById('fromInput').value);
+  const dest = toPlace && toPlace.formatted_address ? encodeURIComponent(toPlace.formatted_address) : encodeURIComponent(document.getElementById('toInput').value);
+  const g = document.getElementById('openInGoogle');
+  const a = document.getElementById('openInApple');
+  const w = document.getElementById('openInWaze');
+  if (g) g.href = 'https://www.google.com/maps/dir/?api=1&origin=' + origin + '&destination=' + dest;
+  if (a) a.href = 'https://maps.apple.com/?saddr=' + origin + '&daddr=' + dest;
+  if (w) w.href = 'https://waze.com/ul?navigate=yes&to=' + dest;
+}
+
+async function applyUrlParams() {
+  const params = new URLSearchParams(window.location.search);
+  const from = params.get('from');
+  const to = params.get('to');
+  if (!from || !to) return;
+  const fI = document.getElementById('fromInput');
+  const tI = document.getElementById('toInput');
+  fI.value = from;
+  tI.value = to;
+  fromPlace = await geocodeAddr(from);
+  toPlace = await geocodeAddr(to);
+  if (fromPlace) fI.value = fromPlace.name;
+  if (toPlace) tI.value = toPlace.name;
+  if (fromPlace && toPlace) getDirections();
+}
+
+function shareRoute() {
+  const from = document.getElementById('fromInput').value.trim();
+  const to = document.getElementById('toInput').value.trim();
+  if (!from || !to) return;
+  const url = new URL(window.location.href);
+  url.searchParams.set('from', from);
+  url.searchParams.set('to', to);
+  const shareUrl = url.toString();
+  if (navigator.share) {
+    navigator.share({ title: 'Dubai Nav route', url: shareUrl, text: from + ' → ' + to }).catch(() => copyShareUrl(shareUrl));
+  } else {
+    copyShareUrl(shareUrl);
+  }
+}
+
+function copyShareUrl(shareUrl) {
+  navigator.clipboard.writeText(shareUrl).then(() => {
+    const sts = document.getElementById('status');
+    sts.textContent = 'Link copied to clipboard';
+    sts.className = 'status-bar';
+    setTimeout(() => { sts.textContent = document.getElementById('totalDist').textContent ? document.getElementById('totalDist').textContent + ' — ' + document.getElementById('totalTime').textContent : sts.textContent; }, 2000);
+  }).catch(() => {
+    const sts = document.getElementById('status');
+    sts.textContent = 'Share: ' + shareUrl.substring(0, 50) + '…';
+    sts.className = 'status-bar';
+  });
+}
+
+// ---- MY LOCATION ----
+function setMyLocation() {
+  const sts = document.getElementById('status');
+  if (!navigator.geolocation) {
+    sts.textContent = 'Geolocation is not supported by your browser';
+    sts.className = 'status-bar error';
+    return;
+  }
+  sts.textContent = 'Getting your location…';
+  sts.className = 'status-bar loading';
+  document.getElementById('statusActions').classList.remove('show');
+  document.getElementById('statusActions').innerHTML = '';
+
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      const lat = pos.coords.latitude;
+      const lng = pos.coords.longitude;
+      const location = new google.maps.LatLng(lat, lng);
+      const place = {
+        geometry: { location },
+        name: 'My location',
+        formatted_address: 'My location',
+        place_id: null
+      };
+      const isFrom = lastFocus === 'from';
+      const inp = document.getElementById(isFrom ? 'fromInput' : 'toInput');
+      inp.value = 'My location';
+      if (isFrom) { fromPlace = place; document.getElementById('toInput').focus(); lastFocus = 'to'; }
+      else { toPlace = place; document.getElementById('fromInput').focus(); lastFocus = 'from'; }
+      sts.textContent = 'Location set. Enter the other address and get directions.';
+      sts.className = 'status-bar';
+      if (fromPlace && fromPlace.geometry && toPlace && toPlace.geometry) getDirections();
+    },
+    (err) => {
+      if (err.code === 1) sts.textContent = 'Location denied. Enable location access to use this.';
+      else if (err.code === 2) sts.textContent = 'Location unavailable. Try again.';
+      else sts.textContent = 'Could not get your location.';
+      sts.className = 'status-bar error';
+    }
+  );
 }
 
 function geocodeAddr(addr) {
@@ -360,8 +695,10 @@ function geocodeAddr(addr) {
 
 // ---- CHIPS ----
 function wireChips() {
-  document.querySelectorAll('.chip').forEach(c => {
-    c.addEventListener('click', () => {
+  document.querySelectorAll('.chip[data-place]').forEach(c => {
+    c.setAttribute('role', 'button');
+    c.setAttribute('tabindex', '0');
+    const runChip = () => {
       const isFrom = lastFocus === 'from';
       const inp = document.getElementById(isFrom ? 'fromInput' : 'toInput');
       inp.value = c.dataset.place;
@@ -374,8 +711,12 @@ function wireChips() {
           if (fromPlace && fromPlace.geometry && toPlace && toPlace.geometry) getDirections();
         }
       });
-    });
+    };
+    c.addEventListener('click', runChip);
+    c.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); runChip(); } });
   });
+  const lastChip = document.getElementById('lastRouteChip');
+  if (lastChip) { lastChip.setAttribute('role', 'button'); lastChip.setAttribute('tabindex', '0'); }
 }
 
 // ---- DIRECTIONS ----
@@ -412,18 +753,33 @@ async function getDirections() {
   const origin = fromPlace.place_id ? { placeId: fromPlace.place_id } : fromPlace.geometry.location;
   const dest = toPlace.place_id ? { placeId: toPlace.place_id } : toPlace.geometry.location;
 
-  dirService.route({
-    origin, destination: dest,
-    travelMode: google.maps.TravelMode.DRIVING,
-    provideRouteAlternatives: true,
-    drivingOptions: { departureTime: new Date(), trafficModel: google.maps.TrafficModel.BEST_GUESS },
+  const request = {
+    origin,
+    destination: dest,
+    travelMode: google.maps.TravelMode[travelMode],
     region: 'ae',
-  }, (result, status) => {
+  };
+  if (travelMode === 'DRIVING') {
+    request.provideRouteAlternatives = true;
+    request.drivingOptions = { departureTime: new Date(), trafficModel: google.maps.TrafficModel.BEST_GUESS };
+  }
+
+  dirService.route(request, (result, status) => {
     btn.disabled = false;
+    const statusActions = document.getElementById('statusActions');
     if (status !== 'OK') {
-      sts.textContent = status === 'ZERO_RESULTS' ? 'No driving route found' : 'Route error: ' + status;
-      sts.className = 'status-bar error'; return;
+      sts.textContent = status === 'ZERO_RESULTS' ? 'No route found' : 'Something went wrong';
+      sts.className = 'status-bar error';
+      const gmUrl = 'https://www.google.com/maps/dir/?api=1&origin=' + encodeURIComponent(fI.value) + '&destination=' + encodeURIComponent(tI.value);
+      statusActions.innerHTML = '<button type="button" class="btn-link" onclick="getDirections()">Try again</button><a href="' + gmUrl + '" target="_blank" rel="noopener" class="btn-link">Open in Google Maps</a>';
+      statusActions.classList.add('show');
+      statusActions.setAttribute('aria-hidden', 'false');
+      return;
     }
+    statusActions.classList.remove('show');
+    statusActions.innerHTML = '';
+    statusActions.setAttribute('aria-hidden', 'true');
+    saveLastRoute();
     showRoute(result, 0);
     showOptions(result);
     if (window.innerWidth < 768) {
@@ -442,13 +798,17 @@ function showOptions(result) {
       const leg = r.legs[0];
       const d = document.createElement('div');
       d.className = 'route-card' + (i === 0 ? ' active' : '');
+      d.setAttribute('role', 'button');
+      d.setAttribute('tabindex', '0');
       const dur = leg.duration_in_traffic ? leg.duration_in_traffic.text : leg.duration.text;
       d.innerHTML = '<div class="rc-time">' + dur + '</div><div class="rc-via">via ' + (r.summary || 'Route ' + (i+1)) + '</div><div class="rc-dist">' + leg.distance.text + '</div>';
-      d.addEventListener('click', () => {
+      const selectRoute = () => {
         panel.querySelectorAll('.route-card').forEach(c => c.classList.remove('active'));
         d.classList.add('active');
         showRoute(result, i);
-      });
+      };
+      d.addEventListener('click', selectRoute);
+      d.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectRoute(); } });
       panel.appendChild(d);
     });
     panel.classList.add('open');
@@ -468,9 +828,11 @@ function showRoute(result, idx) {
 
   document.getElementById('totalDist').textContent = dist;
   document.getElementById('totalTime').textContent = durT || durN;
-  document.getElementById('trafficInfo').textContent =
-    (durT && durT !== durN ? 'Without traffic: ' + durN + ' \u00B7 ' : '') +
-    (route.summary ? 'via ' + route.summary : '');
+  const trafficEl = document.getElementById('trafficInfo');
+  trafficEl.textContent = travelMode === 'DRIVING'
+    ? (durT && durT !== durN ? 'Without traffic: ' + durN + ' \u00B7 ' : '') + (route.summary ? 'via ' + route.summary : '')
+    : (route.summary ? 'via ' + route.summary : '');
+  trafficEl.style.display = travelMode === 'DRIVING' ? '' : 'none';
 
   sts.textContent = dist + ' \u2014 ' + (durT || durN);
   sts.className = 'status-bar';
@@ -480,17 +842,26 @@ function showRoute(result, idx) {
   leg.steps.forEach((step, i) => {
     const d = document.createElement('div');
     d.className = 'dir-step';
+    d.setAttribute('role', 'button');
+    d.setAttribute('tabindex', '0');
     const sd = step.distance ? step.distance.text : '';
     const st = step.duration ? step.duration.text : '';
     d.innerHTML = '<div class="s-icon">' + stepIcon(step.maneuver) + '</div><div><div class="s-text">' + step.instructions + '</div><div class="s-meta">' + sd + (st ? ' \u00B7 ' + st : '') + '</div></div>';
-    d.addEventListener('click', () => { if (step.start_location) { map.setCenter(step.start_location); map.setZoom(17); } });
+    const goToStep = () => { if (step.start_location) { map.setCenter(step.start_location); map.setZoom(17); } };
+    d.addEventListener('click', goToStep);
+    d.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goToStep(); } });
     sc.appendChild(d);
   });
   const arr = document.createElement('div');
   arr.className = 'dir-step';
+  arr.setAttribute('role', 'button');
+  arr.setAttribute('tabindex', '0');
   arr.innerHTML = '<div class="s-icon">\uD83C\uDFC1</div><div><div class="s-text">Arrive at <b>' + leg.end_address + '</b></div></div>';
   sc.appendChild(arr);
   document.getElementById('dirPanel').classList.add('open');
+  setOpenInLinks();
+  const dirPanel = document.getElementById('dirPanel');
+  if (dirPanel) setTimeout(() => { dirPanel.setAttribute('tabindex', '-1'); dirPanel.focus({ preventScroll: true }); }, 100);
 }
 
 function stepIcon(m) {
@@ -519,14 +890,16 @@ function clearAll() {
   document.getElementById('fromInput').value = '';
   document.getElementById('toInput').value = '';
   fromPlace = null; toPlace = null;
-  dirRenderer.setDirections({ routes: [] });
+  if (dirRenderer) dirRenderer.setDirections({ routes: [] });
   document.getElementById('dirPanel').classList.remove('open');
   document.getElementById('routeOptions').classList.remove('open');
   document.getElementById('status').textContent = 'Type an address or tap a place to start';
   document.getElementById('status').className = 'status-bar';
+  const statusActions = document.getElementById('statusActions');
+  if (statusActions) { statusActions.classList.remove('show'); statusActions.innerHTML = ''; statusActions.setAttribute('aria-hidden', 'true'); }
   document.getElementById('panel').classList.remove('collapsed');
   document.getElementById('collapseBtn').innerHTML = '&#x25B2;';
-  map.setCenter(DUBAI); map.setZoom(12);
+  if (map) map.setCenter(DUBAI), map.setZoom(12);
 }
 function togglePanel() {
   const p = document.getElementById('panel');
@@ -536,9 +909,9 @@ function togglePanel() {
 }
 function toggleSteps() {
   const s = document.getElementById('dirSteps');
-  const b = document.querySelector('.dir-toggle-btn');
-  if (s.style.display === 'none') { s.style.display = ''; b.textContent = 'Hide'; }
-  else { s.style.display = 'none'; b.textContent = 'Show'; }
+  const b = document.getElementById('toggleStepsBtn') || document.querySelector('.dir-toggle-btn');
+  if (s.style.display === 'none') { s.style.display = ''; b.textContent = 'Hide'; b.setAttribute('aria-label', 'Hide turn-by-turn steps'); }
+  else { s.style.display = 'none'; b.textContent = 'Show'; b.setAttribute('aria-label', 'Show turn-by-turn steps'); }
 }
 </script>
 </body>
