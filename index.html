@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0f172a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Dubai Nav</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface2: #273548;
+    --accent: #f97316;
+    --accent-glow: rgba(249,115,22,0.15);
+    --text: #f1f5f9;
+    --text2: #94a3b8;
+    --text3: #64748b;
+    --border: #334155;
+    --green: #22c55e;
+    --red: #ef4444;
+    --radius: 14px;
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg); color: var(--text);
+    overscroll-behavior: none; -webkit-font-smoothing: antialiased;
+  }
+  #app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+
+  /* ---- HEADER / SEARCH PANEL ---- */
+  .panel {
+    background: var(--surface);
+    padding: 14px 16px calc(10px + var(--safe-bottom, 0px)) 16px;
+    border-radius: 0 0 20px 20px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    z-index: 100; position: relative;
+    transition: transform 0.3s ease;
+  }
+  .panel.collapsed .panel-body { display: none; }
+  .panel.collapsed { border-radius: 0; padding: 8px 16px; }
+
+  .brand {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 10px;
+  }
+  .brand-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent), #ea580c);
+    display: flex; align-items: center; justify-content: center; font-size: 18px;
+  }
+  .brand h1 { font-size: 16px; font-weight: 700; letter-spacing: -0.3px; }
+  .brand h1 span { color: var(--accent); }
+  .brand-collapse {
+    margin-left: auto; background: var(--surface2); border: none; color: var(--text2);
+    width: 32px; height: 32px; border-radius: 8px; cursor: pointer; font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* Quick places */
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 500;
+    background: var(--surface2); color: var(--text2); border: 1px solid var(--border);
+    cursor: pointer; white-space: nowrap; transition: all 0.15s; flex-shrink: 0;
+  }
+  .chip:hover, .chip:active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  /* Input fields */
+  .search-box {
+    background: var(--bg); border-radius: var(--radius); padding: 4px;
+    margin-bottom: 10px;
+  }
+  .field {
+    display: flex; align-items: center; gap: 10px; padding: 10px 12px; position: relative;
+  }
+  .field-dot {
+    width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0;
+    border: 2.5px solid var(--green);
+  }
+  .field-dot.dest { border-color: var(--accent); background: var(--accent); }
+  .field input {
+    flex: 1; background: none; border: none; color: var(--text); font-size: 15px;
+    font-family: inherit; outline: none; min-width: 0;
+  }
+  .field input::placeholder { color: var(--text3); }
+  .field-clear {
+    background: none; border: none; color: var(--text3); font-size: 18px;
+    cursor: pointer; padding: 0 4px; display: none;
+  }
+  .field input:not(:placeholder-shown) ~ .field-clear { display: block; }
+  .field-divider { height: 1px; background: var(--border); margin: 0 12px 0 34px; }
+  .field-connector {
+    position: absolute; left: 21px; top: -6px; width: 2px; height: 6px;
+    background: var(--border);
+  }
+
+  /* Dropdown */
+  .ac-dropdown {
+    position: absolute; left: 0; right: 0; top: 100%; z-index: 200;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 0 0 var(--radius) var(--radius);
+    max-height: 240px; overflow-y: auto; display: none;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+  }
+  .ac-dropdown.open { display: block; }
+  .ac-item { padding: 12px 14px; cursor: pointer; transition: background 0.1s; }
+  .ac-item:hover, .ac-item.active { background: var(--accent-glow); }
+  .ac-item .ac-main { font-size: 14px; font-weight: 500; }
+  .ac-item .ac-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+  /* Buttons */
+  .actions { display: flex; gap: 8px; }
+  .btn-go {
+    flex: 1; padding: 13px; border-radius: 12px; border: none;
+    background: linear-gradient(135deg, var(--accent), #ea580c);
+    color: #fff; font-size: 15px; font-weight: 600; font-family: inherit;
+    cursor: pointer; transition: opacity 0.15s; letter-spacing: -0.2px;
+  }
+  .btn-go:hover { opacity: 0.9; }
+  .btn-go:active { transform: scale(0.98); }
+  .btn-go:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-icon {
+    width: 46px; height: 46px; border-radius: 12px; border: 1px solid var(--border);
+    background: var(--surface2); color: var(--text2); font-size: 18px;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s; flex-shrink: 0;
+  }
+  .btn-icon:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ---- STATUS ---- */
+  .status-bar {
+    padding: 6px 16px; text-align: center; font-size: 12px; font-weight: 500;
+    color: var(--text3); background: var(--bg);
+  }
+  .status-bar.error { color: var(--red); }
+  .status-bar.loading { color: var(--accent); }
+
+  /* ---- MAP ---- */
+  #map { flex: 1; min-height: 200px; }
+
+  /* ---- ROUTE OPTIONS ---- */
+  .route-options {
+    display: none; background: var(--surface); overflow-x: auto;
+    padding: 8px 12px; gap: 8px; scrollbar-width: none; border-bottom: 1px solid var(--border);
+  }
+  .route-options::-webkit-scrollbar { display: none; }
+  .route-options.open { display: flex; }
+  .route-card {
+    flex-shrink: 0; padding: 10px 14px; border-radius: 12px; cursor: pointer;
+    background: var(--surface2); border: 2px solid transparent; min-width: 140px;
+    transition: all 0.15s;
+  }
+  .route-card.active { border-color: var(--accent); background: var(--accent-glow); }
+  .route-card .rc-time { font-size: 18px; font-weight: 700; color: var(--accent); }
+  .route-card .rc-via { font-size: 11px; color: var(--text2); margin-top: 2px; }
+  .route-card .rc-dist { font-size: 11px; color: var(--text3); }
+
+  /* ---- DIRECTIONS PANEL ---- */
+  .dir-panel {
+    display: none; background: var(--surface);
+    border-top: 1px solid var(--border);
+    max-height: 38vh; overflow-y: auto;
+  }
+  .dir-panel.open { display: block; }
+
+  .dir-header {
+    padding: 14px 16px; display: flex; justify-content: space-between;
+    align-items: center; position: sticky; top: 0; z-index: 2;
+    background: var(--surface); border-bottom: 1px solid var(--border);
+  }
+  .dir-dist { font-size: 24px; font-weight: 700; color: var(--accent); }
+  .dir-time { font-size: 15px; color: var(--text); margin-left: 8px; font-weight: 500; }
+  .dir-traffic { font-size: 11px; color: var(--text3); margin-top: 2px; }
+  .dir-toggle-btn {
+    background: var(--surface2); border: 1px solid var(--border); color: var(--text2);
+    padding: 6px 12px; border-radius: 8px; font-size: 12px; font-family: inherit;
+    cursor: pointer; font-weight: 500;
+  }
+
+  .dir-steps { padding: 0 0 var(--safe-bottom); }
+  .dir-step {
+    display: flex; gap: 14px; padding: 14px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    cursor: pointer; transition: background 0.15s; align-items: flex-start;
+  }
+  .dir-step:active { background: var(--accent-glow); }
+  .dir-step .s-icon {
+    width: 36px; height: 36px; border-radius: 10px; background: var(--surface2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; flex-shrink: 0;
+  }
+  .dir-step .s-text { font-size: 14px; line-height: 1.5; }
+  .dir-step .s-text b { color: var(--accent); font-weight: 600; }
+  .dir-step .s-meta { font-size: 11px; color: var(--text3); margin-top: 3px; }
+
+  /* ---- MOBILE TWEAKS ---- */
+  @media (max-width: 480px) {
+    .brand h1 { font-size: 14px; }
+    .field input { font-size: 14px; }
+    .btn-go { padding: 12px; font-size: 14px; }
+    .dir-dist { font-size: 20px; }
+  }
+  @media (min-width: 768px) {
+    .panel { max-width: 420px; margin: 0 auto; border-radius: 0 0 20px 20px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="panel" id="panel">
+    <div class="brand">
+      <div class="brand-icon">&#x1F697;</div>
+      <h1>Dubai <span>Nav</span></h1>
+      <button class="brand-collapse" id="collapseBtn" onclick="togglePanel()" title="Collapse">&#x25B2;</button>
+    </div>
+
+    <div class="panel-body">
+      <div class="chips">
+        <span class="chip" data-place="Dubai Mall">Dubai Mall</span>
+        <span class="chip" data-place="Burj Khalifa">Burj Khalifa</span>
+        <span class="chip" data-place="Dubai Marina">Marina</span>
+        <span class="chip" data-place="Palm Jumeirah">Palm</span>
+        <span class="chip" data-place="Dubai Airport Terminal 3">DXB T3</span>
+        <span class="chip" data-place="JBR The Walk">JBR</span>
+        <span class="chip" data-place="DIFC Dubai">DIFC</span>
+        <span class="chip" data-place="Mall of the Emirates">MOE</span>
+        <span class="chip" data-place="Business Bay">Biz Bay</span>
+        <span class="chip" data-place="Dubai Creek Harbour">Creek</span>
+        <span class="chip" data-place="Deira City Centre">Deira</span>
+        <span class="chip" data-place="Al Barsha">Al Barsha</span>
+      </div>
+
+      <div class="search-box">
+        <div class="field" style="position:relative;">
+          <div class="field-dot"></div>
+          <input id="fromInput" type="text" placeholder="Where from?" autocomplete="off"/>
+          <button class="field-clear" onclick="clearField('from')">&times;</button>
+          <div id="fromDropdown" class="ac-dropdown"></div>
+        </div>
+        <div class="field-divider"></div>
+        <div class="field" style="position:relative;">
+          <div class="field-connector"></div>
+          <div class="field-dot dest"></div>
+          <input id="toInput" type="text" placeholder="Where to?" autocomplete="off"/>
+          <button class="field-clear" onclick="clearField('to')">&times;</button>
+          <div id="toDropdown" class="ac-dropdown"></div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn-icon" onclick="swapAddresses()" title="Swap">&#x21C5;</button>
+        <button class="btn-go" id="goBtn" onclick="getDirections()">Get Directions</button>
+        <button class="btn-icon" onclick="clearAll()" title="Clear">&#x2715;</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="status" class="status-bar">Type an address or tap a place to start</div>
+  <div id="routeOptions" class="route-options"></div>
+  <div id="map"></div>
+
+  <div id="dirPanel" class="dir-panel">
+    <div class="dir-header">
+      <div>
+        <span class="dir-dist" id="totalDist"></span>
+        <span class="dir-time" id="totalTime"></span>
+        <div class="dir-traffic" id="trafficInfo"></div>
+      </div>
+      <button class="dir-toggle-btn" onclick="toggleSteps()">Hide</button>
+    </div>
+    <div class="dir-steps" id="dirSteps"></div>
+  </div>
+</div>
+
+<script>
+const API_KEY = 'AIzaSyDx85DZSUWlAaJnYEY_W9fIhIbqYJQ0wSw';
+const DUBAI = { lat: 25.2048, lng: 55.2708 };
+const UAE_SW = { lat: 22.6, lng: 51.5 };
+const UAE_NE = { lat: 26.1, lng: 56.4 };
+
+let map, dirService, dirRenderer;
+let fromPlace = null, toPlace = null;
+let lastFocus = 'from';
+let acDebounce = null, acToken = null, acService = null, plcService = null;
+
+// ---- INIT ----
+async function initMap() {
+  map = new google.maps.Map(document.getElementById('map'), {
+    center: DUBAI, zoom: 12,
+    styles: [
+      { elementType: 'geometry', stylers: [{ color: '#0f172a' }] },
+      { elementType: 'labels.text.stroke', stylers: [{ color: '#0f172a' }] },
+      { elementType: 'labels.text.fill', stylers: [{ color: '#64748b' }] },
+      { featureType: 'road', elementType: 'geometry', stylers: [{ color: '#1e293b' }] },
+      { featureType: 'road', elementType: 'labels.text.fill', stylers: [{ color: '#94a3b8' }] },
+      { featureType: 'road.highway', elementType: 'geometry', stylers: [{ color: '#273548' }] },
+      { featureType: 'road.highway', elementType: 'geometry.stroke', stylers: [{ color: '#334155' }] },
+      { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#0c1929' }] },
+      { featureType: 'poi', elementType: 'labels.text.fill', stylers: [{ color: '#475569' }] },
+      { featureType: 'poi.park', elementType: 'geometry', stylers: [{ color: '#132a1e' }] },
+      { featureType: 'transit', elementType: 'geometry', stylers: [{ color: '#1a2332' }] },
+    ],
+    disableDefaultUI: true,
+    zoomControl: true,
+    fullscreenControl: false,
+  });
+
+  dirService = new google.maps.DirectionsService();
+  dirRenderer = new google.maps.DirectionsRenderer({
+    map,
+    suppressMarkers: false,
+    polylineOptions: { strokeColor: '#f97316', strokeWeight: 5, strokeOpacity: 0.9 },
+  });
+
+  acService = new google.maps.places.AutocompleteService();
+  plcService = new google.maps.places.PlacesService(map);
+  acToken = new google.maps.places.AutocompleteSessionToken();
+
+  wireAutocomplete('fromInput', 'fromDropdown', true);
+  wireAutocomplete('toInput', 'toDropdown', false);
+  wireChips();
+}
+
+// ---- AUTOCOMPLETE ----
+function wireAutocomplete(inputId, ddId, isFrom) {
+  const inp = document.getElementById(inputId);
+  const dd = document.getElementById(ddId);
+
+  inp.addEventListener('focus', () => { lastFocus = isFrom ? 'from' : 'to'; });
+  inp.addEventListener('input', () => {
+    if (isFrom) fromPlace = null; else toPlace = null;
+    clearTimeout(acDebounce);
+    const v = inp.value.trim();
+    if (v.length < 2) { dd.classList.remove('open'); return; }
+    acDebounce = setTimeout(() => {
+      acService.getPlacePredictions({
+        input: v, sessionToken: acToken,
+        componentRestrictions: { country: 'ae' },
+        locationBias: new google.maps.LatLngBounds(UAE_SW, UAE_NE),
+      }, (preds, st) => {
+        if (st !== google.maps.places.PlacesServiceStatus.OK || !preds) { dd.classList.remove('open'); return; }
+        dd.innerHTML = '';
+        preds.forEach(p => {
+          const d = document.createElement('div');
+          d.className = 'ac-item';
+          d.innerHTML = '<div class="ac-main">' + p.structured_formatting.main_text + '</div><div class="ac-sub">' + (p.structured_formatting.secondary_text || '') + '</div>';
+          d.addEventListener('click', () => selectPrediction(p, inp, dd, isFrom));
+          dd.appendChild(d);
+        });
+        dd.classList.add('open');
+      });
+    }, 250);
+  });
+
+  inp.addEventListener('keydown', (e) => {
+    const items = dd.querySelectorAll('.ac-item');
+    if (e.key === 'Escape') { dd.classList.remove('open'); return; }
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const act = dd.querySelector('.ac-item.active');
+      if (act) act.click();
+      else if (items.length && dd.classList.contains('open')) items[0].click();
+      else getDirections();
+      return;
+    }
+    if (!items.length) return;
+    const act = dd.querySelector('.ac-item.active');
+    let idx = Array.from(items).indexOf(act);
+    if (e.key === 'ArrowDown') { e.preventDefault(); idx = Math.min(idx + 1, items.length - 1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); idx = Math.max(idx - 1, 0); }
+    else return;
+    items.forEach(i => i.classList.remove('active'));
+    items[idx].classList.add('active');
+    items[idx].scrollIntoView({ block: 'nearest' });
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.field')) dd.classList.remove('open');
+  });
+}
+
+function selectPrediction(pred, inp, dd, isFrom) {
+  inp.value = pred.structured_formatting.main_text;
+  dd.classList.remove('open');
+  plcService.getDetails({
+    placeId: pred.place_id,
+    fields: ['geometry', 'name', 'formatted_address', 'place_id'],
+    sessionToken: acToken,
+  }, (place, st) => {
+    acToken = new google.maps.places.AutocompleteSessionToken();
+    if (st === google.maps.places.PlacesServiceStatus.OK && place) {
+      if (isFrom) fromPlace = place; else toPlace = place;
+      if (isFrom && !toPlace) document.getElementById('toInput').focus();
+      else if (!isFrom && !fromPlace) document.getElementById('fromInput').focus();
+      if (fromPlace && fromPlace.geometry && toPlace && toPlace.geometry) getDirections();
+    }
+  });
+}
+
+// ---- CHIPS ----
+function wireChips() {
+  document.querySelectorAll('.chip').forEach(c => {
+    c.addEventListener('click', () => {
+      const isFrom = lastFocus === 'from';
+      const inp = document.getElementById(isFrom ? 'fromInput' : 'toInput');
+      inp.value = c.dataset.place;
+      const geocoder = new google.maps.Geocoder();
+      geocoder.geocode({ address: c.dataset.place + ', Dubai, UAE' }, (res, st) => {
+        if (st === 'OK' && res[0]) {
+          const p = { geometry: res[0].geometry, name: c.dataset.place, formatted_address: res[0].formatted_address, place_id: res[0].place_id };
+          if (isFrom) { fromPlace = p; document.getElementById('toInput').focus(); lastFocus = 'to'; }
+          else { toPlace = p; document.getElementById('fromInput').focus(); lastFocus = 'from'; }
+          if (fromPlace && fromPlace.geometry && toPlace && toPlace.geometry) getDirections();
+        }
+      });
+    });
+  });
+}
+
+// ---- DIRECTIONS ----
+async function getDirections() {
+  const sts = document.getElementById('status');
+  const btn = document.getElementById('goBtn');
+  const fI = document.getElementById('fromInput');
+  const tI = document.getElementById('toInput');
+
+  if (!fI.value.trim() || !tI.value.trim()) { sts.textContent = 'Enter both start and destination'; sts.className = 'status-bar error'; return; }
+
+  btn.disabled = true;
+  sts.textContent = 'Finding best route...';
+  sts.className = 'status-bar loading';
+
+  try {
+    if (!fromPlace || !fromPlace.geometry) {
+      fromPlace = await geoAddr(fI.value);
+      if (!fromPlace) { sts.textContent = 'Start location not found'; sts.className = 'status-bar error'; btn.disabled = false; return; }
+      fI.value = fromPlace.name;
+    }
+    if (!toPlace || !toPlace.geometry) {
+      toPlace = await geoAddr(tI.value);
+      if (!toPlace) { sts.textContent = 'Destination not found'; sts.className = 'status-bar error'; btn.disabled = false; return; }
+      tI.value = toPlace.name;
+    }
+  } catch (e) { sts.textContent = 'Error: ' + e.message; sts.className = 'status-bar error'; btn.disabled = false; return; }
+
+  const origin = fromPlace.place_id ? { placeId: fromPlace.place_id } : fromPlace.geometry.location;
+  const dest = toPlace.place_id ? { placeId: toPlace.place_id } : toPlace.geometry.location;
+
+  dirService.route({
+    origin, destination: dest,
+    travelMode: google.maps.TravelMode.DRIVING,
+    provideRouteAlternatives: true,
+    drivingOptions: { departureTime: new Date(), trafficModel: google.maps.TrafficModel.BEST_GUESS },
+    region: 'ae',
+  }, (result, status) => {
+    btn.disabled = false;
+    if (status !== 'OK') {
+      sts.textContent = status === 'ZERO_RESULTS' ? 'No driving route found' : 'Route error: ' + status;
+      sts.className = 'status-bar error'; return;
+    }
+    showRoute(result, 0);
+    showOptions(result);
+    // Collapse panel on mobile after getting directions
+    if (window.innerWidth < 768) {
+      document.getElementById('panel').classList.add('collapsed');
+      document.getElementById('collapseBtn').innerHTML = '&#x25BC;';
+    }
+  });
+}
+
+function geoAddr(addr) {
+  return new Promise(resolve => {
+    new google.maps.Geocoder().geocode({ address: addr + ', Dubai, UAE', region: 'ae' }, (r, s) => {
+      if (s === 'OK' && r[0]) resolve({ geometry: r[0].geometry, name: r[0].formatted_address.split(',')[0], formatted_address: r[0].formatted_address, place_id: r[0].place_id });
+      else resolve(null);
+    });
+  });
+}
+
+function showOptions(result) {
+  const panel = document.getElementById('routeOptions');
+  const routes = result.routes;
+  if (routes.length > 1) {
+    panel.innerHTML = '';
+    routes.forEach((r, i) => {
+      const leg = r.legs[0];
+      const d = document.createElement('div');
+      d.className = 'route-card' + (i === 0 ? ' active' : '');
+      const dur = leg.duration_in_traffic ? leg.duration_in_traffic.text : leg.duration.text;
+      d.innerHTML = '<div class="rc-time">' + dur + '</div><div class="rc-via">via ' + (r.summary || 'Route ' + (i+1)) + '</div><div class="rc-dist">' + leg.distance.text + '</div>';
+      d.addEventListener('click', () => {
+        panel.querySelectorAll('.route-card').forEach(c => c.classList.remove('active'));
+        d.classList.add('active');
+        showRoute(result, i);
+      });
+      panel.appendChild(d);
+    });
+    panel.classList.add('open');
+  } else { panel.classList.remove('open'); }
+}
+
+function showRoute(result, idx) {
+  dirRenderer.setDirections(result);
+  dirRenderer.setRouteIndex(idx);
+  const route = result.routes[idx];
+  const leg = route.legs[0];
+  const sts = document.getElementById('status');
+
+  const dist = leg.distance.text;
+  const durN = leg.duration.text;
+  const durT = leg.duration_in_traffic ? leg.duration_in_traffic.text : null;
+
+  document.getElementById('totalDist').textContent = dist;
+  document.getElementById('totalTime').textContent = durT || durN;
+
+  const ti = document.getElementById('trafficInfo');
+  ti.textContent = (durT && durT !== durN ? 'Without traffic: ' + durN + ' \u00B7 ' : '') + (route.summary ? 'via ' + route.summary : '');
+
+  sts.textContent = dist + ' \u2014 ' + (durT || durN);
+  sts.className = 'status-bar';
+
+  // Steps
+  const sc = document.getElementById('dirSteps');
+  sc.innerHTML = ''; sc.style.display = '';
+  leg.steps.forEach((step, i) => {
+    const d = document.createElement('div');
+    d.className = 'dir-step';
+    const icon = stepIcon(step.maneuver);
+    const sd = step.distance ? step.distance.text : '';
+    const st = step.duration ? step.duration.text : '';
+    d.innerHTML = '<div class="s-icon">' + icon + '</div><div><div class="s-text">' + step.instructions + '</div><div class="s-meta">' + sd + (st ? ' \u00B7 ' + st : '') + '</div></div>';
+    d.addEventListener('click', () => { if (step.start_location) { map.setCenter(step.start_location); map.setZoom(17); } });
+    sc.appendChild(d);
+  });
+  const arr = document.createElement('div');
+  arr.className = 'dir-step';
+  arr.innerHTML = '<div class="s-icon">\uD83C\uDFC1</div><div><div class="s-text">Arrive at <b>' + leg.end_address + '</b></div></div>';
+  sc.appendChild(arr);
+  document.getElementById('dirPanel').classList.add('open');
+}
+
+function stepIcon(m) {
+  if (!m) return '\u2B06\uFE0F';
+  if (m.includes('left')) return '\u2B05\uFE0F';
+  if (m.includes('right')) return '\u27A1\uFE0F';
+  if (m.includes('uturn')) return '\u21A9\uFE0F';
+  if (m.includes('roundabout')) return '\uD83D\uDD04';
+  if (m.includes('merge') || m.includes('fork')) return '\uD83D\uDD00';
+  if (m.includes('ramp')) return '\uD83D\uDEE3\uFE0F';
+  return '\u2B06\uFE0F';
+}
+
+// ---- CONTROLS ----
+function swapAddresses() {
+  const f = document.getElementById('fromInput'), t = document.getElementById('toInput');
+  [f.value, t.value] = [t.value, f.value];
+  [fromPlace, toPlace] = [toPlace, fromPlace];
+  if (fromPlace && toPlace) getDirections();
+}
+
+function clearField(which) {
+  if (which === 'from') { document.getElementById('fromInput').value = ''; fromPlace = null; document.getElementById('fromInput').focus(); }
+  else { document.getElementById('toInput').value = ''; toPlace = null; document.getElementById('toInput').focus(); }
+}
+
+function clearAll() {
+  document.getElementById('fromInput').value = '';
+  document.getElementById('toInput').value = '';
+  fromPlace = null; toPlace = null;
+  dirRenderer.setDirections({ routes: [] });
+  document.getElementById('dirPanel').classList.remove('open');
+  document.getElementById('routeOptions').classList.remove('open');
+  document.getElementById('status').textContent = 'Type an address or tap a place to start';
+  document.getElementById('status').className = 'status-bar';
+  document.getElementById('panel').classList.remove('collapsed');
+  document.getElementById('collapseBtn').innerHTML = '&#x25B2;';
+  map.setCenter(DUBAI); map.setZoom(12);
+}
+
+function togglePanel() {
+  const p = document.getElementById('panel');
+  const b = document.getElementById('collapseBtn');
+  p.classList.toggle('collapsed');
+  b.innerHTML = p.classList.contains('collapsed') ? '&#x25BC;' : '&#x25B2;';
+}
+
+function toggleSteps() {
+  const s = document.getElementById('dirSteps');
+  const b = document.querySelector('.dir-toggle-btn');
+  if (s.style.display === 'none') { s.style.display = ''; b.textContent = 'Hide'; }
+  else { s.style.display = 'none'; b.textContent = 'Show'; }
+}
+</script>
+<script>
+function loadGM() {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = 'https://maps.googleapis.com/maps/api/js?key=' + API_KEY + '&libraries=places&region=ae&loading=async&callback=_gmR';
+    s.async = true;
+    s.onerror = () => reject(new Error('Google Maps failed to load'));
+    window._gmR = () => { resolve(); delete window._gmR; };
+    document.head.appendChild(s);
+  });
+}
+loadGM().then(() => initMap()).catch(e => {
+  document.getElementById('status').textContent = 'Maps error: ' + e.message;
+  document.getElementById('status').className = 'status-bar error';
+});
+</script>
+</body>
+</html>
