@@ -33,7 +33,6 @@
   }
   #app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
 
-  /* ---- HEADER / SEARCH PANEL ---- */
   .panel {
     background: var(--surface);
     padding: 14px 16px calc(10px + var(--safe-bottom, 0px)) 16px;
@@ -45,9 +44,7 @@
   .panel.collapsed .panel-body { display: none; }
   .panel.collapsed { border-radius: 0; padding: 8px 16px; }
 
-  .brand {
-    display: flex; align-items: center; gap: 10px; margin-bottom: 10px;
-  }
+  .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
   .brand-icon {
     width: 36px; height: 36px; border-radius: 10px;
     background: linear-gradient(135deg, var(--accent), #ea580c);
@@ -61,7 +58,6 @@
     display: flex; align-items: center; justify-content: center;
   }
 
-  /* Quick places */
   .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none; }
   .chips::-webkit-scrollbar { display: none; }
   .chip {
@@ -71,18 +67,9 @@
   }
   .chip:hover, .chip:active { background: var(--accent); color: #fff; border-color: var(--accent); }
 
-  /* Input fields */
-  .search-box {
-    background: var(--bg); border-radius: var(--radius); padding: 4px;
-    margin-bottom: 10px;
-  }
-  .field {
-    display: flex; align-items: center; gap: 10px; padding: 10px 12px; position: relative;
-  }
-  .field-dot {
-    width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0;
-    border: 2.5px solid var(--green);
-  }
+  .search-box { background: var(--bg); border-radius: var(--radius); padding: 4px; margin-bottom: 10px; }
+  .field { display: flex; align-items: center; gap: 10px; padding: 10px 12px; position: relative; }
+  .field-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; border: 2.5px solid var(--green); }
   .field-dot.dest { border-color: var(--accent); background: var(--accent); }
   .field input {
     flex: 1; background: none; border: none; color: var(--text); font-size: 15px;
@@ -96,15 +83,13 @@
   .field input:not(:placeholder-shown) ~ .field-clear { display: block; }
   .field-divider { height: 1px; background: var(--border); margin: 0 12px 0 34px; }
   .field-connector {
-    position: absolute; left: 21px; top: -6px; width: 2px; height: 6px;
-    background: var(--border);
+    position: absolute; left: 21px; top: -6px; width: 2px; height: 6px; background: var(--border);
   }
 
-  /* Dropdown */
   .ac-dropdown {
-    position: absolute; left: 0; right: 0; top: 100%; z-index: 200;
+    position: absolute; left: -4px; right: -4px; top: calc(100% + 4px); z-index: 200;
     background: var(--surface); border: 1px solid var(--border);
-    border-radius: 0 0 var(--radius) var(--radius);
+    border-radius: var(--radius);
     max-height: 240px; overflow-y: auto; display: none;
     box-shadow: 0 12px 32px rgba(0,0,0,0.5);
   }
@@ -114,7 +99,6 @@
   .ac-item .ac-main { font-size: 14px; font-weight: 500; }
   .ac-item .ac-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
 
-  /* Buttons */
   .actions { display: flex; gap: 8px; }
   .btn-go {
     flex: 1; padding: 13px; border-radius: 12px; border: none;
@@ -133,7 +117,6 @@
   }
   .btn-icon:hover { border-color: var(--accent); color: var(--accent); }
 
-  /* ---- STATUS ---- */
   .status-bar {
     padding: 6px 16px; text-align: center; font-size: 12px; font-weight: 500;
     color: var(--text3); background: var(--bg);
@@ -141,10 +124,8 @@
   .status-bar.error { color: var(--red); }
   .status-bar.loading { color: var(--accent); }
 
-  /* ---- MAP ---- */
   #map { flex: 1; min-height: 200px; }
 
-  /* ---- ROUTE OPTIONS ---- */
   .route-options {
     display: none; background: var(--surface); overflow-x: auto;
     padding: 8px 12px; gap: 8px; scrollbar-width: none; border-bottom: 1px solid var(--border);
@@ -161,14 +142,12 @@
   .route-card .rc-via { font-size: 11px; color: var(--text2); margin-top: 2px; }
   .route-card .rc-dist { font-size: 11px; color: var(--text3); }
 
-  /* ---- DIRECTIONS PANEL ---- */
   .dir-panel {
     display: none; background: var(--surface);
     border-top: 1px solid var(--border);
     max-height: 38vh; overflow-y: auto;
   }
   .dir-panel.open { display: block; }
-
   .dir-header {
     padding: 14px 16px; display: flex; justify-content: space-between;
     align-items: center; position: sticky; top: 0; z-index: 2;
@@ -182,7 +161,6 @@
     padding: 6px 12px; border-radius: 8px; font-size: 12px; font-family: inherit;
     cursor: pointer; font-weight: 500;
   }
-
   .dir-steps { padding: 0 0 var(--safe-bottom); }
   .dir-step {
     display: flex; gap: 14px; padding: 14px 16px;
@@ -199,7 +177,6 @@
   .dir-step .s-text b { color: var(--accent); font-weight: 600; }
   .dir-step .s-meta { font-size: 11px; color: var(--text3); margin-top: 3px; }
 
-  /* ---- MOBILE TWEAKS ---- */
   @media (max-width: 480px) {
     .brand h1 { font-size: 14px; }
     .field input { font-size: 14px; }
@@ -219,7 +196,6 @@
       <h1>Dubai <span>Nav</span></h1>
       <button class="brand-collapse" id="collapseBtn" onclick="togglePanel()" title="Collapse">&#x25B2;</button>
     </div>
-
     <div class="panel-body">
       <div class="chips">
         <span class="chip" data-place="Dubai Mall">Dubai Mall</span>
@@ -235,7 +211,6 @@
         <span class="chip" data-place="Deira City Centre">Deira</span>
         <span class="chip" data-place="Al Barsha">Al Barsha</span>
       </div>
-
       <div class="search-box">
         <div class="field" style="position:relative;">
           <div class="field-dot"></div>
@@ -252,7 +227,6 @@
           <div id="toDropdown" class="ac-dropdown"></div>
         </div>
       </div>
-
       <div class="actions">
         <button class="btn-icon" onclick="swapAddresses()" title="Swap">&#x21C5;</button>
         <button class="btn-go" id="goBtn" onclick="getDirections()">Get Directions</button>
@@ -279,15 +253,38 @@
 </div>
 
 <script>
-const API_KEY = 'AIzaSyDx85DZSUWlAaJnYEY_W9fIhIbqYJQ0wSw';
+// API key loaded from /api/config endpoint (Vercel env var) or fallback
+let API_KEY = '';
 const DUBAI = { lat: 25.2048, lng: 55.2708 };
-const UAE_SW = { lat: 22.6, lng: 51.5 };
-const UAE_NE = { lat: 26.1, lng: 56.4 };
 
 let map, dirService, dirRenderer;
 let fromPlace = null, toPlace = null;
 let lastFocus = 'from';
-let acDebounce = null, acToken = null, acService = null, plcService = null;
+let acDebounce = null;
+
+// ---- BOOTSTRAP ----
+async function boot() {
+  // Try to load API key from Vercel serverless endpoint, fallback to hardcoded
+  try {
+    const r = await fetch('/api/config');
+    if (r.ok) { const d = await r.json(); API_KEY = d.key; }
+  } catch(e) {}
+  if (!API_KEY) API_KEY = 'AIzaSyDx85DZSUWlAaJnYEY_W9fIhIbqYJQ0wSw';
+
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = 'https://maps.googleapis.com/maps/api/js?key=' + API_KEY + '&libraries=places,routes&region=ae&loading=async&callback=_gmR';
+    s.async = true;
+    s.onerror = () => reject(new Error('Google Maps failed to load'));
+    window._gmR = () => { resolve(); delete window._gmR; };
+    document.head.appendChild(s);
+  });
+}
+
+boot().then(() => initMap()).catch(e => {
+  document.getElementById('status').textContent = 'Maps error: ' + e.message;
+  document.getElementById('status').className = 'status-bar error';
+});
 
 // ---- INIT ----
 async function initMap() {
@@ -318,16 +315,12 @@ async function initMap() {
     polylineOptions: { strokeColor: '#f97316', strokeWeight: 5, strokeOpacity: 0.9 },
   });
 
-  acService = new google.maps.places.AutocompleteService();
-  plcService = new google.maps.places.PlacesService(map);
-  acToken = new google.maps.places.AutocompleteSessionToken();
-
   wireAutocomplete('fromInput', 'fromDropdown', true);
   wireAutocomplete('toInput', 'toDropdown', false);
   wireChips();
 }
 
-// ---- AUTOCOMPLETE ----
+// ---- AUTOCOMPLETE — uses Geocoder as universal fallback (works for all accounts) ----
 function wireAutocomplete(inputId, ddId, isFrom) {
   const inp = document.getElementById(inputId);
   const dd = document.getElementById(ddId);
@@ -338,24 +331,7 @@ function wireAutocomplete(inputId, ddId, isFrom) {
     clearTimeout(acDebounce);
     const v = inp.value.trim();
     if (v.length < 2) { dd.classList.remove('open'); return; }
-    acDebounce = setTimeout(() => {
-      acService.getPlacePredictions({
-        input: v, sessionToken: acToken,
-        componentRestrictions: { country: 'ae' },
-        locationBias: new google.maps.LatLngBounds(UAE_SW, UAE_NE),
-      }, (preds, st) => {
-        if (st !== google.maps.places.PlacesServiceStatus.OK || !preds) { dd.classList.remove('open'); return; }
-        dd.innerHTML = '';
-        preds.forEach(p => {
-          const d = document.createElement('div');
-          d.className = 'ac-item';
-          d.innerHTML = '<div class="ac-main">' + p.structured_formatting.main_text + '</div><div class="ac-sub">' + (p.structured_formatting.secondary_text || '') + '</div>';
-          d.addEventListener('click', () => selectPrediction(p, inp, dd, isFrom));
-          dd.appendChild(d);
-        });
-        dd.classList.add('open');
-      });
-    }, 250);
+    acDebounce = setTimeout(() => fetchSuggestions(v, dd, inp, isFrom), 300);
   });
 
   inp.addEventListener('keydown', (e) => {
@@ -385,21 +361,111 @@ function wireAutocomplete(inputId, ddId, isFrom) {
   });
 }
 
-function selectPrediction(pred, inp, dd, isFrom) {
-  inp.value = pred.structured_formatting.main_text;
-  dd.classList.remove('open');
-  plcService.getDetails({
-    placeId: pred.place_id,
-    fields: ['geometry', 'name', 'formatted_address', 'place_id'],
-    sessionToken: acToken,
-  }, (place, st) => {
-    acToken = new google.maps.places.AutocompleteSessionToken();
-    if (st === google.maps.places.PlacesServiceStatus.OK && place) {
-      if (isFrom) fromPlace = place; else toPlace = place;
-      if (isFrom && !toPlace) document.getElementById('toInput').focus();
-      else if (!isFrom && !fromPlace) document.getElementById('fromInput').focus();
-      if (fromPlace && fromPlace.geometry && toPlace && toPlace.geometry) getDirections();
+// Try new Places API first, fall back to Geocoder
+async function fetchSuggestions(query, dd, inp, isFrom) {
+  let results = [];
+
+  // Strategy 1: Try new AutocompleteSuggestion API
+  if (google.maps.places && google.maps.places.AutocompleteSuggestion) {
+    try {
+      const resp = await google.maps.places.AutocompleteSuggestion.fetchAutocompleteSuggestions({
+        input: query,
+        locationBias: new google.maps.LatLngBounds({ lat: 22.6, lng: 51.5 }, { lat: 26.1, lng: 56.4 }),
+        includedRegionCodes: ['ae'],
+      });
+      if (resp && resp.suggestions && resp.suggestions.length) {
+        results = resp.suggestions.filter(s => s.placePrediction).map(s => ({
+          main: s.placePrediction.mainText ? s.placePrediction.mainText.text : s.placePrediction.text.text,
+          sub: s.placePrediction.secondaryText ? s.placePrediction.secondaryText.text : '',
+          placeId: s.placePrediction.placeId,
+          type: 'place',
+        }));
+      }
+    } catch(e) {
+      // API not available for this key, fall through
     }
+  }
+
+  // Strategy 2: Geocoder fallback (always works)
+  if (!results.length) {
+    try {
+      const geo = await geocodeAsync(query + ', Dubai, UAE');
+      results = geo.map(r => ({
+        main: r.formatted_address.split(',')[0],
+        sub: r.formatted_address.split(',').slice(1, 3).join(','),
+        placeId: r.place_id,
+        location: r.geometry.location,
+        type: 'geo',
+      }));
+    } catch(e) {}
+  }
+
+  if (!results.length) { dd.classList.remove('open'); return; }
+
+  dd.innerHTML = '';
+  results.forEach(r => {
+    const d = document.createElement('div');
+    d.className = 'ac-item';
+    d.innerHTML = '<div class="ac-main">' + r.main + '</div><div class="ac-sub">' + r.sub + '</div>';
+    d.addEventListener('click', () => {
+      inp.value = r.main;
+      dd.classList.remove('open');
+
+      if (r.type === 'geo' && r.location) {
+        // Already have geometry from geocoder
+        const place = { geometry: { location: r.location }, name: r.main, place_id: r.placeId };
+        if (isFrom) fromPlace = place; else toPlace = place;
+        afterSelect(isFrom);
+      } else if (r.type === 'place' && r.placeId) {
+        // Fetch details for the place using new Place API
+        fetchPlaceDetails(r.placeId, r.main, isFrom);
+      }
+    });
+    dd.appendChild(d);
+  });
+  dd.classList.add('open');
+}
+
+async function fetchPlaceDetails(placeId, name, isFrom) {
+  // Try new Place API
+  if (google.maps.places && google.maps.places.Place) {
+    try {
+      const place = new google.maps.places.Place({ id: placeId });
+      await place.fetchFields({ fields: ['location', 'displayName', 'formattedAddress'] });
+      const p = {
+        geometry: { location: place.location },
+        name: place.displayName || name,
+        formatted_address: place.formattedAddress || '',
+        place_id: placeId,
+      };
+      if (isFrom) fromPlace = p; else toPlace = p;
+      afterSelect(isFrom);
+      return;
+    } catch(e) {}
+  }
+
+  // Fallback: geocode the place_id
+  const geocoder = new google.maps.Geocoder();
+  geocoder.geocode({ placeId: placeId }, (res, st) => {
+    if (st === 'OK' && res[0]) {
+      const p = { geometry: res[0].geometry, name: name, formatted_address: res[0].formatted_address, place_id: placeId };
+      if (isFrom) fromPlace = p; else toPlace = p;
+      afterSelect(isFrom);
+    }
+  });
+}
+
+function afterSelect(isFrom) {
+  if (isFrom && !toPlace) document.getElementById('toInput').focus();
+  else if (!isFrom && !fromPlace) document.getElementById('fromInput').focus();
+  if (fromPlace && fromPlace.geometry && toPlace && toPlace.geometry) getDirections();
+}
+
+function geocodeAsync(addr) {
+  return new Promise((resolve, reject) => {
+    new google.maps.Geocoder().geocode({ address: addr, region: 'ae' }, (r, s) => {
+      if (s === 'OK') resolve(r); else reject(new Error(s));
+    });
   });
 }
 
@@ -438,16 +504,21 @@ async function getDirections() {
 
   try {
     if (!fromPlace || !fromPlace.geometry) {
-      fromPlace = await geoAddr(fI.value);
-      if (!fromPlace) { sts.textContent = 'Start location not found'; sts.className = 'status-bar error'; btn.disabled = false; return; }
+      const geo = await geocodeAsync(fI.value + ', Dubai, UAE');
+      fromPlace = { geometry: geo[0].geometry, name: geo[0].formatted_address.split(',')[0], formatted_address: geo[0].formatted_address, place_id: geo[0].place_id };
       fI.value = fromPlace.name;
     }
     if (!toPlace || !toPlace.geometry) {
-      toPlace = await geoAddr(tI.value);
-      if (!toPlace) { sts.textContent = 'Destination not found'; sts.className = 'status-bar error'; btn.disabled = false; return; }
+      const geo = await geocodeAsync(tI.value + ', Dubai, UAE');
+      toPlace = { geometry: geo[0].geometry, name: geo[0].formatted_address.split(',')[0], formatted_address: geo[0].formatted_address, place_id: geo[0].place_id };
       tI.value = toPlace.name;
     }
-  } catch (e) { sts.textContent = 'Error: ' + e.message; sts.className = 'status-bar error'; btn.disabled = false; return; }
+  } catch (e) {
+    sts.textContent = 'Location not found — try being more specific';
+    sts.className = 'status-bar error';
+    btn.disabled = false;
+    return;
+  }
 
   const origin = fromPlace.place_id ? { placeId: fromPlace.place_id } : fromPlace.geometry.location;
   const dest = toPlace.place_id ? { placeId: toPlace.place_id } : toPlace.geometry.location;
@@ -466,20 +537,10 @@ async function getDirections() {
     }
     showRoute(result, 0);
     showOptions(result);
-    // Collapse panel on mobile after getting directions
     if (window.innerWidth < 768) {
       document.getElementById('panel').classList.add('collapsed');
       document.getElementById('collapseBtn').innerHTML = '&#x25BC;';
     }
-  });
-}
-
-function geoAddr(addr) {
-  return new Promise(resolve => {
-    new google.maps.Geocoder().geocode({ address: addr + ', Dubai, UAE', region: 'ae' }, (r, s) => {
-      if (s === 'OK' && r[0]) resolve({ geometry: r[0].geometry, name: r[0].formatted_address.split(',')[0], formatted_address: r[0].formatted_address, place_id: r[0].place_id });
-      else resolve(null);
-    });
   });
 }
 
@@ -518,23 +579,21 @@ function showRoute(result, idx) {
 
   document.getElementById('totalDist').textContent = dist;
   document.getElementById('totalTime').textContent = durT || durN;
-
-  const ti = document.getElementById('trafficInfo');
-  ti.textContent = (durT && durT !== durN ? 'Without traffic: ' + durN + ' \u00B7 ' : '') + (route.summary ? 'via ' + route.summary : '');
+  document.getElementById('trafficInfo').textContent =
+    (durT && durT !== durN ? 'Without traffic: ' + durN + ' \u00B7 ' : '') +
+    (route.summary ? 'via ' + route.summary : '');
 
   sts.textContent = dist + ' \u2014 ' + (durT || durN);
   sts.className = 'status-bar';
 
-  // Steps
   const sc = document.getElementById('dirSteps');
   sc.innerHTML = ''; sc.style.display = '';
   leg.steps.forEach((step, i) => {
     const d = document.createElement('div');
     d.className = 'dir-step';
-    const icon = stepIcon(step.maneuver);
     const sd = step.distance ? step.distance.text : '';
     const st = step.duration ? step.duration.text : '';
-    d.innerHTML = '<div class="s-icon">' + icon + '</div><div><div class="s-text">' + step.instructions + '</div><div class="s-meta">' + sd + (st ? ' \u00B7 ' + st : '') + '</div></div>';
+    d.innerHTML = '<div class="s-icon">' + stepIcon(step.maneuver) + '</div><div><div class="s-text">' + step.instructions + '</div><div class="s-meta">' + sd + (st ? ' \u00B7 ' + st : '') + '</div></div>';
     d.addEventListener('click', () => { if (step.start_location) { map.setCenter(step.start_location); map.setZoom(17); } });
     sc.appendChild(d);
   });
@@ -563,12 +622,10 @@ function swapAddresses() {
   [fromPlace, toPlace] = [toPlace, fromPlace];
   if (fromPlace && toPlace) getDirections();
 }
-
 function clearField(which) {
   if (which === 'from') { document.getElementById('fromInput').value = ''; fromPlace = null; document.getElementById('fromInput').focus(); }
   else { document.getElementById('toInput').value = ''; toPlace = null; document.getElementById('toInput').focus(); }
 }
-
 function clearAll() {
   document.getElementById('fromInput').value = '';
   document.getElementById('toInput').value = '';
@@ -582,36 +639,18 @@ function clearAll() {
   document.getElementById('collapseBtn').innerHTML = '&#x25B2;';
   map.setCenter(DUBAI); map.setZoom(12);
 }
-
 function togglePanel() {
   const p = document.getElementById('panel');
   const b = document.getElementById('collapseBtn');
   p.classList.toggle('collapsed');
   b.innerHTML = p.classList.contains('collapsed') ? '&#x25BC;' : '&#x25B2;';
 }
-
 function toggleSteps() {
   const s = document.getElementById('dirSteps');
   const b = document.querySelector('.dir-toggle-btn');
   if (s.style.display === 'none') { s.style.display = ''; b.textContent = 'Hide'; }
   else { s.style.display = 'none'; b.textContent = 'Show'; }
 }
-</script>
-<script>
-function loadGM() {
-  return new Promise((resolve, reject) => {
-    const s = document.createElement('script');
-    s.src = 'https://maps.googleapis.com/maps/api/js?key=' + API_KEY + '&libraries=places&region=ae&loading=async&callback=_gmR';
-    s.async = true;
-    s.onerror = () => reject(new Error('Google Maps failed to load'));
-    window._gmR = () => { resolve(); delete window._gmR; };
-    document.head.appendChild(s);
-  });
-}
-loadGM().then(() => initMap()).catch(e => {
-  document.getElementById('status').textContent = 'Maps error: ' + e.message;
-  document.getElementById('status').className = 'status-bar error';
-});
 </script>
 </body>
 </html>
